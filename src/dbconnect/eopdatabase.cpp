@@ -1,3 +1,4 @@
+#include <iostream>
 #include "eopdatabase.h"
 
 EOPDatabase::EOPDatabase() :
@@ -11,4 +12,5 @@ EOPDatabase::EOPDatabase() :
 }
 
 EOPDatabase::~EOPDatabase() {
+    std::cout << __PRETTY_FUNCTION__ << std::endl;
 }

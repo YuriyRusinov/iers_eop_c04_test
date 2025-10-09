@@ -29,8 +29,31 @@ EOPPgDatabase::EOPPgDatabase()
 }
 
 EOPPgDatabase::~EOPPgDatabase() {
+    disconnect();
     delete _prepCounter;
-    cout << __PRETTY_FUNCTION__ << endl;
+    std::cout << __PRETTY_FUNCTION__ << std::endl;
+}
+
+bool EOPPgDatabase::connectStr( std::string connectionString ) const {
+    bool retVal = true;
+    try {
+        _dbConnection = std::make_shared< pqxx::connection >( connectionString );
+        retVal = _dbConnection->is_open();
+    }
+    catch( const std::exception &e ) {
+        std::cerr << __PRETTY_FUNCTION__ << ' ' << e.what() << std::endl;
+        return false;
+    }
+    if( retVal ) {
+        m_ipServer = _dbConnection->hostname();
+        std::string portStr = _dbConnection->port();
+        m_port = std::stoi(portStr);
+        m_database = _dbConnection->dbname();
+        m_user = _dbConnection->username ();
+        m_password = std::string();//_password;
+    }
+
+    return retVal;
 }
 
 bool EOPPgDatabase::connect( string _ipServer,
@@ -44,11 +67,11 @@ bool EOPPgDatabase::connect( string _ipServer,
     stringstream connString;
     connString << " user= " << _user << " password= " << _password << " host=" << _ipServer << " dbname=" << _database << " port=" << _port;
     if( _dbConnection != nullptr )
-        delete _dbConnection;
+        _dbConnection.reset();
 
     bool retVal = true;
     try {
-        _dbConnection = new pqxx::connection( connString.str() );
+        _dbConnection = std::make_shared< pqxx::connection >( connString.str() );
         retVal = _dbConnection->is_open();
     }
     catch( const std::exception &e ) {
@@ -72,8 +95,7 @@ bool EOPPgDatabase::connect( bool reconnect ) const {
 
 void EOPPgDatabase::disconnect( bool reconnect ) const {
     if ( _dbConnection ) {
-        delete _dbConnection;
-        _dbConnection = nullptr;
+        _dbConnection.reset();
     }
     return ;
 }
@@ -82,30 +104,29 @@ bool EOPPgDatabase::connected() const {
     return (_dbConnection != nullptr && _dbConnection->is_open() );
 }
 
-DbResult * EOPPgDatabase::execute( const char* query ) const {
+std::shared_ptr< DbResult > EOPPgDatabase::execute( const char* query ) const {
     if( !_dbConnection )
         return nullptr;
     if( _dbWork )
-        delete _dbWork;
-    _dbWork = new pqxx::work( *_dbConnection );
+        _dbWork.reset();
+    _dbWork = std::make_shared<pqxx::work >( *_dbConnection );
     string sQuery( query );
 
-    pqxx::result* res = new pqxx::result (_dbWork->exec( sQuery ));
+    std::shared_ptr<pqxx::result> res = std::make_shared<pqxx::result>(_dbWork->exec( sQuery ));
     if( res == nullptr ) {
-        delete _dbWork;
         return nullptr;
     }
-    DbResult * pRes = new DbPgResult ( res );
+    std::shared_ptr< DbResult > pRes ( new DbPgResult ( res.get() ) );
     _dbWork->commit();
 
     return pRes;
 }
 
-DbResult * EOPPgDatabase::execSQL( const char * sql, ...) const {
+std::shared_ptr< DbResult > EOPPgDatabase::execSQL( const char * sql, ...) const {
     return nullptr;
 }
 
-DbResult * EOPPgDatabase::execPrepared(
+std::shared_ptr< DbResult > EOPPgDatabase::execPrepared(
                                 const char* stmtName, 
                                 int nParams, 
                                 const char * const * paramValues, 
@@ -117,7 +138,7 @@ DbResult * EOPPgDatabase::execPrepared(
     return nullptr;
 }
 
-DbResult * EOPPgDatabase::execParams(
+std::shared_ptr< DbResult > EOPPgDatabase::execParams(
                                 const char* command, 
                                 int nParams, 
                                 const int * paramTypes, 
@@ -142,8 +163,8 @@ DbResult * EOPPgDatabase::execParams(
     string eStr = eStrPC.str();
     _dbConnection->prepare(eStr, SQLstr.str().c_str());
     if( _dbWork )
-        delete _dbWork;
-    _dbWork = new pqxx::work( *_dbConnection );
+        _dbWork.reset();
+    _dbWork = std::make_shared<pqxx::work>( *_dbConnection );
 #if PQXX_VERSION_MAJOR < 7
     std::vector< pqxx::binarystring > vparams;
 #elif PQXX_VERSION_MAJOR == 0x07 && PQXX_VERSION_MINOR < 0x06
@@ -239,9 +260,8 @@ DbResult * EOPPgDatabase::execParams(
         throw std::runtime_error{"query does not executed!"};
     }
     _dbWork->commit();
-    DbResult* rParamRes = new DbPgResult( res );
-    delete _dbWork;
-    _dbWork = nullptr;
+    std::shared_ptr< DbResult > rParamRes ( new DbPgResult( res ) );
+    _dbWork.reset();
     return rParamRes;
 }
 
@@ -271,7 +291,7 @@ bool EOPPgDatabase::begin() const {
     if( _dbConnection == nullptr || _dbWork != nullptr )
         return false;
 
-    _dbWork = new pqxx::work( *_dbConnection );
+    _dbWork = std::make_shared<pqxx::work>( *_dbConnection );
     return true;
 }
 
@@ -287,7 +307,6 @@ bool EOPPgDatabase::rollback() const {
     if( _dbConnection == nullptr || _dbWork == nullptr )
         return false;
 
-    delete _dbWork;
-    _dbWork = nullptr;
+    _dbWork.reset();
     return true;
 }

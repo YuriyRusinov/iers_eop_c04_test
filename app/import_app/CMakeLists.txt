@@ -21,13 +21,14 @@ find_library(PQ_LIB pq)
 pkg_check_modules(FFTW IMPORTED_TARGET REQUIRED fftw3)
 pkg_check_modules(PQXX IMPORTED_TARGET REQUIRED libpqxx)
 
+message("current source dir is ${CMAKE_CURRENT_SOURCE_DIR}")
+
 include_directories(${PROJECT_SOURCE_DIR}
                     ${CMAKE_CURRENT_BINARY_DIR}
                     ${CMAKE_SOURCE_DIR}
                     ${PQXX_INCLUDE_DIR}
-                    )
-
-link_directories(${CMAKE_SOURCE_DIR}/src
+                    ${CMAKE_CURRENT_SOURCE_DIR}
+                    ${db_data_access_INCLUDE_DIR}
 )
 
 set(CMAKE_BUILD_TYPE Debug)
@@ -41,8 +42,7 @@ set(SOURCES
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} )
 
-target_link_libraries(${PROJECT_NAME} -lpqxx -lpq)
-
+target_link_libraries(${PROJECT_NAME} PRIVATE db_data_access -lpqxx -lpq)
 install(TARGETS ${PROJECT_NAME}
   RUNTIME DESTINATION bin
 )

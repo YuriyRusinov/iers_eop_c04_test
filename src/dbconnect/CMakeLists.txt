@@ -1,9 +1,6 @@
 cmake_minimum_required (VERSION 3.10)
-project(db_data_access VERSION 1.0.0 LANGUAGES CXX)
 
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC ON)
+project(db_data_access VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build)
 
@@ -25,6 +22,7 @@ find_library(PQ_LIB pq)
 
 include_directories(${PROJECT_SOURCE_DIR}
                     ${CMAKE_CURRENT_BINARY_DIR}
+                    ${CMAKE_CURRENT_SOURCE_DIR}
                     )
 
 set(CMAKE_BUILD_TYPE Debug)
@@ -46,3 +44,8 @@ set(SOURCES
 add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS} )
 
 target_link_libraries(${PROJECT_NAME} -lpqxx -lpq)
+message("dbconnect source dir ${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(${PROJECT_NAME} PUBLIC
+                           "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+                           "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/)

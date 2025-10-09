@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <variant>
+#include <memory>
 
 using std::string;
 using std::vector;
@@ -16,6 +17,8 @@ public:
     EOPDatabase( const EOPDatabase& db ) = delete;
     EOPDatabase& operator= ( const EOPDatabase& db ) = delete;
     virtual ~EOPDatabase();
+
+    virtual bool connectStr( std::string connectionString ) const = 0;
     virtual bool connect( std::string _ipServer = std::string(),
                           std::string _database = std::string(),
                           std::string _user = std::string(),
@@ -27,30 +30,30 @@ public:
     virtual void disconnect( bool reconnect = false ) const = 0;
     virtual bool connected() const = 0;
 
-    virtual DbResult * execute( const char* query ) const = 0;
-    DbResult * execute( const string & query) const;
+    virtual std::shared_ptr< DbResult > execute( const char* query ) const = 0;
+    std::shared_ptr< DbResult > execute( const string & query) const;
     int executeCmd( const string & sql ) const;
-    virtual DbResult * execSQL( const char * sql, ...) const = 0;
+    virtual std::shared_ptr< DbResult > execSQL( const char * sql, ...) const = 0;
 
-    virtual DbResult * execPrepared(
-                                    const char* stmtName, 
-                                    int nParams, 
-                                    const char * const * paramValues, 
-                                    const int * paramLengths, 
-                                    const int * paramFormats, 
-                                    int resultFormat
-                                   ) const = 0;
+    virtual std::shared_ptr< DbResult > execPrepared(
+                                        const char* stmtName,
+                                        int nParams,
+                                        const char * const * paramValues,
+                                        const int * paramLengths,
+                                        const int * paramFormats,
+                                        int resultFormat
+                                       ) const = 0;
 
 
-    virtual DbResult * execParams(
-                                    const char* command, 
-                                    int nParams, 
-                                    const int * paramTypes, 
-                                    const char * const * paramValues, 
-                                    const int * paramLengths, 
-                                    const int * paramFormats, 
-                                    int resultFormat
-                                   ) const = 0;
+    virtual std::shared_ptr<DbResult> execParams(
+                                        const char* command,
+                                        int nParams,
+                                        const int * paramTypes,
+                                        const char * const * paramValues,
+                                        const int * paramLengths,
+                                        const int * paramFormats,
+                                        int resultFormat
+                                       ) const = 0;
 
     virtual string   escapeAsciiString(const char * fromString) const = 0;
     virtual string   escapeBinaryString(const unsigned char * fromString) const = 0;
