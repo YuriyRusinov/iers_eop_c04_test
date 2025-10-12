@@ -22,10 +22,12 @@ include_directories(${PROJECT_SOURCE_DIR}
 set(CMAKE_BUILD_TYPE Debug)
 
 set(HEADERS
+    dbloader.h
     fftw_eop.h
 )
 
 set(SOURCES
+    dbloader.cpp
     fftw_eop.cpp
 )
 link_libraries(PkgConfig::FFTW -lfftw3_threads)

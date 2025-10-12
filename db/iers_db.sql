@@ -1,17 +1,45 @@
 create table iers_eop_c04 (
-    id_iers_eop_c04 bigserial not null primary key,
-    date_utc date,
-    mjd bigint,
-    x_sec_of_arc double precision,
-    y_sec_of_arc double precision,
-    ut1_utc_sec double precision,
-    lod_sec double precision,
-    dx_sec double precision,
-    dy_sec double precision,
-    x_err double precision,
-    y_err double precision,
-    ut1_utc_err double precision,
-    lod_err double precision,
-    dx_sec_of_arc double precision,
-    dy_sec_of_arc double precision
-); 
+    id BIGSERIAL PRIMARY KEY,
+    mjd DOUBLE PRECISION NOT NULL UNIQUE,           -- Modified Julian Date
+    date_utc DATE NOT NULL,                         -- Date 0h UTC
+    
+    -- Координаты полюса (arcseconds)
+    x_pole DOUBLE PRECISION NOT NULL,               -- x [arcsec]
+    y_pole DOUBLE PRECISION NOT NULL,               -- y [arcsec]
+    
+    -- Временные параметры
+    ut1_utc DOUBLE PRECISION NOT NULL,              -- UT1-UTC [seconds]
+    lod DOUBLE PRECISION NOT NULL,                  -- Length of Day [ms]
+    
+    -- Прецессия-нутация (arcseconds)
+    dX_iau2000a DOUBLE PRECISION NOT NULL,          -- dX [arcsec]
+    dY_iau2000a DOUBLE PRECISION NOT NULL,          -- dY [arcsec]
+    
+    -- Точность и качество данных
+    error_x_pole DOUBLE PRECISION,                  -- Погрешность x [arcsec]
+    error_y_pole DOUBLE PRECISION,                  -- Погрешность y [arcsec]
+    error_ut1_utc DOUBLE PRECISION,                 -- Погрешность UT1-UTC [sec]
+    error_lod DOUBLE PRECISION,                     -- Погрешность LOD [ms]
+    error_dX DOUBLE PRECISION,                      -- Погрешность dX [arcsec]
+    error_dY DOUBLE PRECISION,                      -- Погрешность dY [arcsec]
+    
+    -- Флаги качества
+    data_quality CHAR(1) DEFAULT 'P',              -- P=предварительный, F=финальный
+    interpolation_flag BOOLEAN DEFAULT FALSE,      -- Интерполированные данные
+    
+    -- Метаданные
+    version VARCHAR(20) DEFAULT '14 C04',
+    reference_frame VARCHAR(20) DEFAULT 'IAU2000A',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Индексы для быстрого поиска
+CREATE INDEX idx_eop_mjd ON iers_eop_c04(mjd);
+CREATE INDEX idx_eop_year ON iers_eop_c04(EXTRACT(YEAR FROM date_utc));
+CREATE INDEX idx_eop_month ON iers_eop_c04(EXTRACT(MONTH FROM date_utc));
+CREATE INDEX idx_eop_year_month ON iers_eop_c04(
+    EXTRACT(YEAR FROM date_utc), 
+    EXTRACT(MONTH FROM date_utc)
+);
+CREATE INDEX idx_eop_date ON iers_eop_c04(date_utc);
