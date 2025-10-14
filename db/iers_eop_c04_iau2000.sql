@@ -28,8 +28,8 @@ begin
                e.mjd,
                e.x_pole,
                e.y_pole,
-               e.ut1_utc,
-               e.lod,
+               e.ut1_utc::DECIMAL(11, 8),
+               e.lod::DECIMAL(11, 8),
                e.dX_iau2000a,
                e.dY_iau2000a,
                e.error_x_pole,
@@ -61,8 +61,8 @@ begin
                e.mjd,
                e.x_pole,
                e.y_pole,
-               e.ut1_utc,
-               e.lod,
+               e.ut1_utc::DECIMAL(11, 8),
+               e.lod::DECIMAL(11, 8),
                e.dX_iau2000a,
                e.dY_iau2000a,
                e.error_x_pole,
@@ -95,8 +95,8 @@ begin
                e.mjd,
                e.x_pole,
                e.y_pole,
-               e.ut1_utc,
-               e.lod,
+               e.ut1_utc::DECIMAL(11, 8),
+               e.lod::DECIMAL(11, 8),
                e.dX_iau2000a,
                e.dY_iau2000a,
                e.error_x_pole,
@@ -130,8 +130,8 @@ begin
                e.mjd,
                e.x_pole,
                e.y_pole,
-               e.ut1_utc,
-               e.lod,
+               e.ut1_utc::DECIMAL(11, 8),
+               e.lod::DECIMAL(11, 8),
                e.dX_iau2000a,
                e.dY_iau2000a,
                e.error_x_pole,
@@ -164,8 +164,8 @@ begin
                e.mjd,
                e.x_pole,
                e.y_pole,
-               e.ut1_utc,
-               e.lod,
+               e.ut1_utc::DECIMAL(11, 8),
+               e.lod::DECIMAL(11, 8),
                e.dX_iau2000a,
                e.dY_iau2000a,
                e.error_x_pole,
@@ -175,7 +175,7 @@ begin
                e.error_dX,
                e.error_dY
         from iers_eop_c04 e
-            where e.mjd == m_mjd
+            where abs(e.mjd-m_mjd) <= 0.1e-15
         order by e.mjd asc
     loop
         return next r;

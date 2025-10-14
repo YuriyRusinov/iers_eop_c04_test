@@ -29,7 +29,7 @@ int EOPDbWriter::writeEOPSeries(std::vector<EOPData>& eopC04 ) {
 int EOPDbWriter::writeEOPDb( EOPData& eop ) {
     std::stringstream sqlStr;
     sqlStr << "select insertEOP2000(\'" << eop.date_utc.year << '-' << std::setw(2) << std::setfill('0') << eop.date_utc.month << '-' << std::setw(2) << std::setfill('0') << eop.date_utc.day << "\'::date,"
-        << eop.mjd << ',' << eop.x_pole << ',' << eop.y_pole << ',' << eop.ut1_utc << ',' << eop.lod << ',' 
+        << eop.mjd << ',' << eop.x_pole << ',' << eop.y_pole << ',' << std::fixed << std::setprecision(8) << eop.ut1_utc << ',' << std::setprecision(8) << eop.lod << ',' 
         << eop.dX_iau2000a << ',' << eop.dY_iau2000a << ',';
     if(eop.err_x_pole.has_value())
         sqlStr << std::fixed << std::setprecision(6) << eop.err_x_pole.value() << ',';
