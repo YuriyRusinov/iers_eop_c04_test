@@ -24,7 +24,7 @@ using std::byte;
 
 DbPgResult::~DbPgResult() {
     if( m_res )
-        delete m_res;
+        m_res.reset();
 }
 
 DbResult::DataType DbPgResult::getColumnDataType(int column) const

@@ -11,5 +11,6 @@ find_library(PQ_LIB pq)
 
 add_subdirectory(dbconnect)
 add_subdirectory(eop_time_series)
+add_subdirectory(datafactory)
 
 set(CMAKE_BUILD_TYPE Debug)

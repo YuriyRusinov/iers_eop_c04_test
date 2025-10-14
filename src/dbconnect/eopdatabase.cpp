@@ -14,3 +14,7 @@ EOPDatabase::EOPDatabase() :
 EOPDatabase::~EOPDatabase() {
     std::cout << __PRETTY_FUNCTION__ << std::endl;
 }
+
+std::shared_ptr< DbResult > EOPDatabase::execute( const string & query) const {
+    return execute( query.c_str() );
+}

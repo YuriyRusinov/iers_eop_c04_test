@@ -116,7 +116,7 @@ std::shared_ptr< DbResult > EOPPgDatabase::execute( const char* query ) const {
     if( res == nullptr ) {
         return nullptr;
     }
-    std::shared_ptr< DbResult > pRes ( new DbPgResult ( res.get() ) );
+    std::shared_ptr< DbResult > pRes = std::make_shared< DbPgResult >( res );
     _dbWork->commit();
 
     return pRes;
@@ -238,15 +238,15 @@ std::shared_ptr< DbResult > EOPPgDatabase::execParams(
             }
         }
     }
-    pqxx::result *res = nullptr;
+    std::shared_ptr<pqxx::result> res = nullptr;
     std::cerr << __PRETTY_FUNCTION__ << std::hex << PQXX_VERSION_MAJOR << ' ' << std::hex << PQXX_VERSION_MINOR;
 #if PQXX_VERSION_MAJOR < 0x07 || (PQXX_VERSION_MAJOR == 0x07 && PQXX_VERSION_MINOR < 0x06 )
     try {
-        res = new pqxx::result (_dbWork->exec_prepared(eStr, pqxx::prepare::make_dynamic_params(vparams)));
+        res = std::make_shared< pqxx::result >(_dbWork->exec_prepared(eStr, pqxx::prepare::make_dynamic_params(vparams)));
     }
 #else
     try {
-        res = new pqxx::result (_dbWork->exec_prepared(eStr, vparams) );
+        res = std::make_shared< pqxx::result >(_dbWork->exec_prepared(eStr, vparams) );
     }
 #endif
     catch( pqxx::failure& e) {
@@ -260,7 +260,7 @@ std::shared_ptr< DbResult > EOPPgDatabase::execParams(
         throw std::runtime_error{"query does not executed!"};
     }
     _dbWork->commit();
-    std::shared_ptr< DbResult > rParamRes ( new DbPgResult( res ) );
+    std::shared_ptr< DbResult > rParamRes = std::make_shared< DbPgResult > (res );
     _dbWork.reset();
     return rParamRes;
 }

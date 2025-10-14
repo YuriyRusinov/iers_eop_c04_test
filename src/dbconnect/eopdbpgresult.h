@@ -4,6 +4,7 @@
 #include <list>
 #include <vector>
 #include <variant>
+#include <memory>
 
 #include "eopdbresult.h"
 
@@ -18,7 +19,7 @@ namespace pqxx {
 
 class DbPgResult : public DbResult {
 public:
-    DbPgResult(pqxx::result* res) : DbResult(), m_res(res) {};
+    DbPgResult(std::shared_ptr<pqxx::result> res) : DbResult(), m_res(res) {};
     DbPgResult( const DbPgResult& dbr ) = delete;
     DbPgResult& operator=( const DbPgResult& dbr ) = delete;
     virtual ~DbPgResult();
@@ -54,7 +55,7 @@ private:
 #endif
     // Возвращает для Postgresql результат запроса в виде pqxx::binarystring, удобно для полей типа bytea
 
-    pqxx::result* m_res;
+    std::shared_ptr<pqxx::result> m_res;
     int rowCount;
     int columnCount;
     
