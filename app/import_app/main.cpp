@@ -9,6 +9,7 @@
 #include <eoppgdatabase.h>
 #include <eopdata.h>
 #include <dbwriter.h>
+#include <dbloader.h>
 
 int main (int argc, char * argv[])
 {
@@ -57,5 +58,11 @@ int main (int argc, char * argv[])
     }
     std::shared_ptr<EOPDbWriter> dbW = std::make_shared<EOPDbWriter>(db);
     dbW->writeEOPSeries( eop_iers_c04 );
+    std::shared_ptr<EOPDbLoader> dbL = std::make_shared<EOPDbLoader>(db);
+    std::vector< EOPData > eop_iers_c04_db;
+    dbL->loadEOPSeries( eop_iers_c04_db );
+    std::ofstream fC04DB( "eop_iers_c04_db.txt" );
+    for(int i=0; i<eop_iers_c04_db.size(); i++)
+        fC04DB << eop_iers_c04_db[i] << std::endl;
     return 0;
 }

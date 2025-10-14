@@ -1,3 +1,4 @@
+#include <cmath>
 #include "eopdata.h"
 
 EOPData::EOPData(int32_t idval, double mjd_val, double xp, double yp, double ut1utc, double lodvalue, double dx, double dy) :
@@ -31,20 +32,41 @@ EOPData::EOPData(int32_t idval, double mjd_val, double xp, double yp, double ut1
 }
 
 SimpleDate EOPData::calc(double mjd) {
-    double julianDate = mjd + 2400000.5;
-    long long Jl = static_cast<long long>(julianDate);
-    double fractionalPart = julianDate - Jl;
-    int L = static_cast<int>(julianDate + 68569);
-    int N = 4 * L / 146097;
-    L = L - (146097 * N + 3) / 4;
-    int I = 4000 * (L + 1) / 1461001;
-    L = L - 1461 * I / 4 + 31;
-    int J = 80 * L / 2447;
-    int K = L - 2447 * J / 80;
-    L = J / 11;
-    J = J + 2 - 12 * L;
-    I = 100 * (N - 49) + I + L;
-    return SimpleDate( I, J, K );
+    double jd = mjd + 2400000.5;
+    
+    // Jean Meeus algorithm from "Astronomical Algorithms"
+    double jd_adj = jd + 0.5;  // Adjust to start of day
+    int z = static_cast<int>(jd_adj);      // Integer part
+    double f = jd_adj - z;                // Fractional part
+    
+    int alpha, a, b, c, d, e;
+    
+    if (z < 2299161) {
+        // Julian calendar (before Gregorian reform)
+        a = z;
+    } else {
+        // Gregorian calendar
+        alpha = static_cast<int>((z - 1867216.25) / 36524.25);
+        a = z + 1 + alpha - alpha / 4;
+    }
+    
+    b = a + 1524;
+    c = static_cast<int>((b - 122.1) / 365.25);
+    d = static_cast<int>(365.25 * c);
+    e = static_cast<int>((b - d) / 30.6001);
+    
+    double day_decimal = b - d - static_cast<int>(30.6001 * e) + f;
+    int day = static_cast<int>(day_decimal);
+    
+    int month = (e < 14) ? e - 1 : e - 13;
+    int year = (month > 2) ? c - 4716 : c - 4715;
+    
+    // Handle astronomical year numbering (year 0 exists)
+    if (year <= 0) {
+        year = year - 1;  // 0 → -1 (1 BC), -1 → -2 (2 BC), etc.
+    }
+    
+    return SimpleDate(year, month, day);
 }
 
 std::istream& operator>> (std::istream& f, EOPData& eop) {

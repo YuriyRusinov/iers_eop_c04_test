@@ -16,9 +16,12 @@ EOPDbWriter::EOPDbWriter( std::shared_ptr< EOPDatabase > _db )
 int EOPDbWriter::writeEOPSeries(std::vector<EOPData>& eopC04 ) {
     int res = 0;
     size_t n = eopC04.size();
+    std::cout << std::endl;
     for(unsigned int i=0; i<n; i++) {
         int wRes = writeEOPDb(eopC04[i]);
+        std::cout << "Insert EOP to database, iteration " << std::setw(5) << i+1 << " of " << std::setw(5) << n << '\r';
     }
+    std::cout << std::endl;
 
     return res;
 }

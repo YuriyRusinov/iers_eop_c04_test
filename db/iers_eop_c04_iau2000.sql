@@ -17,6 +17,37 @@ create type eop_set as (
     dy_err double precision
 );
 
+create or replace function selectEOP() returns setof eop_set as
+$BODY$
+declare
+    r eop_set%rowtype;
+begin
+    for r in
+        select e.id,
+               e.date_utc,
+               e.mjd,
+               e.x_pole,
+               e.y_pole,
+               e.ut1_utc,
+               e.lod,
+               e.dX_iau2000a,
+               e.dY_iau2000a,
+               e.error_x_pole,
+               e.error_y_pole,
+               e.error_ut1_utc,
+               e.error_lod,
+               e.error_dX,
+               e.error_dY
+        from iers_eop_c04 e
+            order by e.mjd asc
+    loop
+        return next r;
+    end loop;
+    return;
+end
+$BODY$
+language 'plpgsql';
+
 create or replace function searchEOPByDateRange(date, date) returns setof eop_set as
 $BODY$
 declare
@@ -40,9 +71,10 @@ begin
                e.error_lod,
                e.error_dX,
                e.error_dY
-    from iers_eop_c04 e
-        where e.date_utc >= m_dateutc_from
-            and e.date_utc <= m_dateutc_to
+        from iers_eop_c04 e
+            where e.date_utc >= m_dateutc_from
+                and e.date_utc <= m_dateutc_to
+        order by e.mjd asc
     loop
         return next r;
     end loop;
@@ -76,6 +108,7 @@ begin
         from iers_eop_c04 e
         where e.date_utc >= m_dateutc-interval '1 day'
             and e.date_utc <= m_dateutc+interval '1 day'
+        order by e.mjd asc
     loop
         return next r;
     end loop;
@@ -107,9 +140,10 @@ begin
                e.error_lod,
                e.error_dX,
                e.error_dY
-    from iers_eop_c04 e
-        where e.mjd >= m_mjd_from
-            and e.mjd <= m_mjd_to
+        from iers_eop_c04 e
+            where e.mjd >= m_mjd_from
+                and e.mjd <= m_mjd_to
+        order by e.mjd asc
     loop
         return next r;
     end loop;
@@ -140,8 +174,9 @@ begin
                e.error_lod,
                e.error_dX,
                e.error_dY
-    from iers_eop_c04 e
-        where e.mjd == m_mjd
+        from iers_eop_c04 e
+            where e.mjd == m_mjd
+        order by e.mjd asc
     loop
         return next r;
     end loop;
@@ -171,6 +206,11 @@ declare
     id_eop bigint;
     query varchar;
 begin
+    select into id_eop id from iers_eop_c04 e where e.mjd = m_mjdeop;
+    if( id_eop is not null ) then
+        select updateEOP2000(id_eop, m_dateutc, m_mjdeop, m_x, m_y, m_ut1_utc, m_lod, m_dx, m_dy, m_x_err, m_y_err,m_ut1_utc_err, m_lod_err, m_dx_err, m_dy_err);
+        return id_eop;
+    end if;
     select into id_eop nextval('iers_eop_c04_id_seq'::regclass);
     query := E'insert into iers_eop_c04( id, 
                               date_utc,
