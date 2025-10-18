@@ -8,3 +8,4 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)   # See below (1)
 
 add_subdirectory(import_app)
+add_subdirectory(iers_downloader)
