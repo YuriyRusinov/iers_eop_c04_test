@@ -1,5 +1,23 @@
+create table eop_metadata(
+    id smallserial not null primary key,
+    version VARCHAR(20) NOT NULL DEFAULT '14 C04',
+    reference_frame VARCHAR(20) NOT NULL DEFAULT 'IAU2000A',
+    data_created DATE,                          -- When IERS created this series
+    description TEXT,
+    
+    -- Administrative fields
+    is_active BOOLEAN DEFAULT TRUE,            -- For multiple versions
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO eop_metadata (id, version, reference_frame, data_created, description)
+VALUES (1, '14 C04', 'IAU2000A', '2023-01-01', 'IERS EOP 14 C04 Time Series');
+select setval('eop_metadata_id_seq', 1, true);
+
 create table iers_eop_c04 (
     id BIGSERIAL PRIMARY KEY,
+    metadata_id SMALLINT NOT NULL REFERENCES eop_metadata(id),
     mjd DOUBLE PRECISION NOT NULL UNIQUE,           -- Modified Julian Date
     date_utc DATE NOT NULL,                         -- Date 0h UTC
     
@@ -25,13 +43,8 @@ create table iers_eop_c04 (
     
     -- Флаги качества
     data_quality CHAR(1) DEFAULT 'P',              -- P=предварительный, F=финальный
-    interpolation_flag BOOLEAN DEFAULT FALSE,      -- Интерполированные данные
+    interpolation_flag BOOLEAN DEFAULT FALSE       -- Интерполированные данные
     
-    -- Метаданные
-    version VARCHAR(20) DEFAULT '14 C04',
-    reference_frame VARCHAR(20) DEFAULT 'IAU2000A',
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Индексы для быстрого поиска
@@ -43,3 +56,5 @@ CREATE INDEX idx_eop_year_month ON iers_eop_c04(
     EXTRACT(MONTH FROM date_utc)
 );
 CREATE INDEX idx_eop_date ON iers_eop_c04(date_utc);
+
+

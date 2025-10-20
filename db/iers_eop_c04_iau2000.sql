@@ -212,7 +212,8 @@ begin
         return id_eop;
     end if;
     select into id_eop nextval('iers_eop_c04_id_seq'::regclass);
-    query := E'insert into iers_eop_c04( id, 
+    query := E'insert into iers_eop_c04( id,
+                              metadata_id,
                               date_utc,
                               mjd,
                               x_pole,
@@ -228,7 +229,7 @@ begin
                               error_dX,
                               error_dY
                         ) values (';
-    query := query || id_eop || E',\'' || m_dateutc || E'\'::date,' || m_mjdeop || E',' || m_x || E',' || m_y || E',' || m_ut1_utc || E',' || m_lod || E',' || m_dx || E',' || m_dy || E',' || m_x_err || E',' || m_y_err || E',' || m_ut1_utc_err || E',' || m_lod_err || E',' || m_dx_err || E',' || m_dy_err || E');';
+    query := query || id_eop || E',1,\'' || m_dateutc || E'\'::date,' || m_mjdeop || E',' || m_x || E',' || m_y || E',' || m_ut1_utc || E',' || m_lod || E',' || m_dx || E',' || m_dy || E',' || m_x_err || E',' || m_y_err || E',' || m_ut1_utc_err || E',' || m_lod_err || E',' || m_dx_err || E',' || m_dy_err || E');';
     raise warning '%', query;
     execute query;
     return id_eop;
