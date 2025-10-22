@@ -41,10 +41,12 @@ set(SOURCES
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE -lpqxx -lpq db_data_access eop_dataaccess eop_fftw)
-# db_data_access eop_dataaccess  eop_fftw
-#message("eop data include dir ${eop_fftw_INCLUDE_DIRS}")
-#message("database include dir ${db_data_access_INCLUDE_DIRS}")
+target_link_libraries(${PROJECT_NAME} PRIVATE -lpqxx -lpq
+    db_data_access
+    eop_dataaccess
+    eop_fftw
+    eop_iers_downloader
+)
 
 install(TARGETS ${PROJECT_NAME}
   RUNTIME DESTINATION bin

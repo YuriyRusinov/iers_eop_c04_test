@@ -4,15 +4,15 @@ create table eop_metadata(
     reference_frame VARCHAR(20) NOT NULL DEFAULT 'IAU2000A',
     data_created DATE,                          -- When IERS created this series
     description TEXT,
-    
+    table_name varchar(25) not null default 'iers_eop_c04',
     -- Administrative fields
     is_active BOOLEAN DEFAULT TRUE,            -- For multiple versions
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO eop_metadata (id, version, reference_frame, data_created, description)
-VALUES (1, '14 C04', 'IAU2000A', '2023-01-01', 'IERS EOP 14 C04 Time Series');
+INSERT INTO eop_metadata (id, version, reference_frame, data_created, description, table_name)
+VALUES (1, '14 C04', 'IAU2000A', '2023-01-01', 'IERS EOP 14 C04 Time Series', 'iers_eop_c04');
 select setval('eop_metadata_id_seq', 1, true);
 
 create table iers_eop_c04 (

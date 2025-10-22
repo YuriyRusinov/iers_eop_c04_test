@@ -10,6 +10,7 @@
 #include <eopdata.h>
 #include <dbwriter.h>
 #include <dbloader.h>
+#include <eop_downloader.hpp>
 
 int main (int argc, char * argv[])
 {
@@ -36,26 +37,14 @@ int main (int argc, char * argv[])
         return 1;
     }
     std::cout << "Libpqxx test application " << argv[0] << std::endl;
-    std::ifstream fC04( argv[2] );
-    if( !fC04.is_open() ) {
-        std::cerr << " Cannot find EOP file " << argv[2] << std::endl;
-        return 1;
-    }
-    std::string fstr;
-    for (int i=0; i<14; i++) {
-        std::getline( fC04, fstr );
-    }
     std::ofstream fC04D( "eop_iers_c04.txt" );
-    std::getline( fC04, fstr );
-    std::vector< EOPData > eop_iers_c04;
-    for(int i=0; !fC04.eof(); i++) {
-        std::stringstream eopStr(fstr);
-        EOPData eop;
-        eopStr >> eop;
+    std::vector< EOPData > eop_iers_c04 = eop_downloader::parse_EOP_14_C04(argv[2]);
+    for(int i=0; i<eop_iers_c04.size(); i++) {
+        EOPData eop( eop_iers_c04[i] );
         fC04D << eop << std::endl;
-        eop_iers_c04.push_back( eop );
-        std::getline( fC04, fstr );
     }
+    bool isValid = eop_downloader::validate_data( eop_iers_c04 );
+    std::cout << (isValid ? "Data are OK" : "Data are not OK") << std::endl;
     std::shared_ptr<EOPDbWriter> dbW = std::make_shared<EOPDbWriter>(db);
     dbW->writeEOPSeries( eop_iers_c04 );
     std::shared_ptr<EOPDbLoader> dbL = std::make_shared<EOPDbLoader>(db);

@@ -205,12 +205,14 @@ declare
 
     id_eop bigint;
     query varchar;
+    metadata_id smallint;
 begin
     select into id_eop id from iers_eop_c04 e where e.mjd = m_mjdeop;
     if( id_eop is not null ) then
         select updateEOP2000(id_eop, m_dateutc, m_mjdeop, m_x, m_y, m_ut1_utc, m_lod, m_dx, m_dy, m_x_err, m_y_err,m_ut1_utc_err, m_lod_err, m_dx_err, m_dy_err);
         return id_eop;
     end if;
+    select into metadata_id id from eop_metadata em where em.version = E'14 C04' and em.reference_frame = E'IAU2000A' and em.is_active;
     select into id_eop nextval('iers_eop_c04_id_seq'::regclass);
     query := E'insert into iers_eop_c04( id,
                               metadata_id,
@@ -229,7 +231,7 @@ begin
                               error_dX,
                               error_dY
                         ) values (';
-    query := query || id_eop || E',1,\'' || m_dateutc || E'\'::date,' || m_mjdeop || E',' || m_x || E',' || m_y || E',' || m_ut1_utc || E',' || m_lod || E',' || m_dx || E',' || m_dy || E',' || m_x_err || E',' || m_y_err || E',' || m_ut1_utc_err || E',' || m_lod_err || E',' || m_dx_err || E',' || m_dy_err || E');';
+    query := query || id_eop || E',' || metadata_id || E',\'' || m_dateutc || E'\'::date,' || m_mjdeop || E',' || m_x || E',' || m_y || E',' || m_ut1_utc || E',' || m_lod || E',' || m_dx || E',' || m_dy || E',' || m_x_err || E',' || m_y_err || E',' || m_ut1_utc_err || E',' || m_lod_err || E',' || m_dx_err || E',' || m_dy_err || E');';
     raise warning '%', query;
     execute query;
     return id_eop;
@@ -293,6 +295,31 @@ declare
 begin
     delete from iers_eop_c04 where id = id_eop;
     return id_eop;
+    exception when others then
+        return -1;
+end
+$BODY$
+language 'plpgsql';
+
+create or replace function updateEOPMetadata(varchar, varchar, date, text, varchar) returns smallint as
+$BODY$
+declare
+    eop_version alias for $1;
+    eop_reference alias for $2;
+    eop_data_created alias for $3;
+    eop_desc alias for $4;
+    tname alias for $5;
+
+    id_m smallint;
+    query varchar;
+begin
+    select into id_m nextval('eop_metadata_id_seq'::regclass);
+    insert into eop_metadata(id, version, reference_frame, data_created, description) values (id_m, eop_version, eop_reference, eop_data_created, eop_desc);
+    update eop_metadata set is_active=false, updated_at=current_timestamp where id != id_m and table_name =tname;
+    if( tname = E'iers_eop_c04' ) then
+        update iers_eop_c04 set metadata_id=id_m;
+    end if;
+    return id_m;
     exception when others then
         return -1;
 end

@@ -20,6 +20,8 @@ int EOPDbWriter::writeEOPSeries(std::vector<EOPData>& eopC04 ) {
     for(unsigned int i=0; i<n; i++) {
         int wRes = writeEOPDb(eopC04[i]);
         std::cout << "Insert EOP to database, iteration " << std::setw(5) << i+1 << " of " << std::setw(5) << n << '\r';
+        if( wRes < 0 )
+            std::cerr << "Error insert, code = " << wRes << " iteration " << i+1 << std::endl;
     }
     std::cout << std::endl;
 

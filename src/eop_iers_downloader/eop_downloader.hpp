@@ -42,13 +42,6 @@ public:
      */
     static bool validate_data(const std::vector<EOPData>& data);
     
-    /**
-     * @brief Check if a local EOP data file exists
-     * @param path Path to check
-     * @return true if file exists and is readable
-     */
-    static bool data_file_exists(const std::string& path);
-
 private:
     std::string last_error_;
     size_t downloaded_size_ = 0;

@@ -32,6 +32,15 @@ struct SimpleDate {
     bool operator==(const SimpleDate& other) const {
         return year == other.year && month == other.month && day == other.day;
     }
+
+    bool operator< (const SimpleDate& other) const {
+        if( year != other.year )
+            return year < other.year;
+        else if( month != other.month )
+            return month < other.month;
+        else
+            return day < other.day;
+    }
 };
 
 
